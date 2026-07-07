@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERP Quotation Workflow Simulator</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Sarabun & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Sarabun', 'Inter', sans-serif;
+        }
+        /* Custom Scrollbar for premium feel */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- TOP HEADER NAVBAR -->
+    <header class="bg-slate-900 text-white shadow-md px-6 py-4 flex flex-wrap justify-between items-center border-b border-slate-800">
+        <div class="flex items-center space-x-3">
+            <div class="bg-indigo-600 p-2 rounded-lg text-white">
+                <i data-lucide="git-fork" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-wide">FlowX ERP</h1>
+                <p class="text-xs text-slate-400">ระบบจำลองการประมวลผลใบเสนอราคาอัจฉริยะ</p>
+            </div>
+        </div>
+        <div class="flex items-center space-x-4 mt-2 sm:mt-0">
+            <span class="inline-flex items-center bg-emerald-950 text-emerald-400 text-xs px-3 py-1 rounded-full font-medium border border-emerald-800">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 mr-1.5 animate-pulse"></span>
+                ระบบพร้อมทำงาน (Simulator Online)
+            </span>
+            <button onclick="resetSimulator()" class="flex items-center space-x-1 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-3 py-1.5 rounded-md border border-slate-700 transition">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                <span>รีเซ็ตระบบทั้งหมด</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <div class="flex-1 flex flex-col lg:flex-row">
+        
+        <!-- LEFT COLUMN: WORKFLOW VISUALIZER & MONITOR -->
+        <aside class="w-full lg:w-[420px] bg-slate-900 text-slate-300 p-6 border-r border-slate-800 flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wider">เวิร์กโฟลว์สเตตัส (Live Workflow Tracker)</h2>
+                    <span class="text-xs bg-indigo-900 text-indigo-300 px-2 py-0.5 rounded font-mono">Ver 1.0</span>
+                </div>
+
+                <!-- Interactive Workflow Flowchart Diagram -->
+                <div class="space-y-4 relative">
+                    <!-- Vertical Line Connector -->
+                    <div class="absolute left-6 top-4 bottom-4 w-0.5 bg-slate-800 z-0"></div>
+
+                    <!-- Step 1: Creators -->
+                    <div id="flow-step-1" class="relative z-10 flex items-start space-x-4 p-3 rounded-lg transition-all duration-300 bg-slate-800/40 border border-slate-800">
+                        <div class="step-icon flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center bg-slate-800 text-slate-400 border border-slate-700 font-bold transition-all duration-300">
+                            1
+                        </div>
+                        <div>
+                            <span class="text-[11px] font-bold text-pink-400 uppercase tracking-wide">พนักงานขาย / AE</span>
+                            <h4 class="text-sm font-semibold text-white">1. เลือกประเภทลูกค้า</h4>
+                            <p class="text-xs text-slate-400 mt-1">เริ่มต้นสร้างกระบวนการ ตรวจสอบสถานะว่าปกติ (Active) หรือระงับ (Suspended)</p>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Validation -->
+                    <div id="flow-step-2" class="relative z-10 flex items-start space-x-4 p-3 rounded-lg transition-all duration-300 bg-slate-800/20 border border-transparent">
+                        <div class="step-icon flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center bg-slate-800 text-slate-400 border border-slate-700 font-bold transition-all duration-300">
+                            2
+                        </div>
+                        <div>
+                            <span class="text-[11px] font-bold text-amber-400 uppercase tracking-wide">System Logic Validation</span>
+                            <h4 class="text-sm font-semibold text-white">2. ตรวจสอบเงื่อนไข & วงเงิน</h4>
+                            <p class="text-xs text-slate-400 mt-1">กรณีปกติ ดึงข้อมูลลูกค้า & เครดิต / กรณีระงับ Lock ปฏิเสธการสร้างใบเสนอราคา</p>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Backend Calculation -->
+                    <div id="flow-step-3" class="relative z-10 flex items-start space-x-4 p-3 rounded-lg transition-all duration-300 bg-slate-800/20 border border-transparent">
+                        <div class="step-icon flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center bg-slate-800 text-slate-400 border border-slate-700 font-bold transition-all duration-300">
+                            3
+                        </div>
+                        <div>
+                            <span class="text-[11px] font-bold text-indigo-400 uppercase tracking-wide">ERP System Engine</span>
+                            <h4 class="text-sm font-semibold text-white">3. สร้างใบเสนอราคาชั่วคราว</h4>
+                            <p class="text-xs text-slate-400 mt-1">เพิ่มรายการสินค้า ส่วนลด คำนวณ Subtotal, VAT 7% และ Net Amount</p>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Approvers -->
+                    <div id="flow-step-4" class="relative z-10 flex items-start space-x-4 p-3 rounded-lg transition-all duration-300 bg-slate-800/20 border border-transparent">
+                        <div class="step-icon flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center bg-slate-800 text-slate-400 border border-slate-700 font-bold transition-all duration-300">
+                            4
+                        </div>
+                        <div>
+                            <span class="text-[11px] font-bold text-yellow-500 uppercase tracking-wide">Sales Manager / Approver</span>
+                            <h4 class="text-sm font-semibold text-white">4. อนุมัติ & กฎทางธุรกิจ</h4>
+                            <p class="text-xs text-slate-400 mt-1">ตรวจสอบเงื่อนไข หากส่วนลดเกิน 10% หรือเกินวงเงินเครดิต ต้องรออนุมัติ</p>
+                        </div>
+                    </div>
+
+                    <!-- Step 5: Output Integration -->
+                    <div id="flow-step-5" class="relative z-10 flex items-start space-x-4 p-3 rounded-lg transition-all duration-300 bg-slate-800/20 border border-transparent">
+                        <div class="step-icon flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center bg-slate-800 text-slate-400 border border-slate-700 font-bold transition-all duration-300">
+                            5
+                        </div>
+                        <div>
+                            <span class="text-[11px] font-bold text-emerald-400 uppercase tracking-wide">Output Integration</span>
+                            <h4 class="text-sm font-semibold text-white">5. ออกเลขที่ QT & จัดส่ง PDF</h4>
+                            <p class="text-xs text-slate-400 mt-1">ส่งอีเมลใบเสนอราคาออโต้ อัปเดตข้อมูล Pipeline ใน Dashboard และพร้อมแปลงเป็น Sales Order</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- INSTRUCTION GUIDE (วิธีใช้) -->
+            <div class="mt-6 border-t border-slate-800 pt-4">
+                <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2.5 flex items-center space-x-1.5">
+                    <i data-lucide="help-circle" class="w-4 h-4 text-indigo-400"></i>
+                    <span>วิธีใช้งานระบบจำลอง (User Guide)</span>
+                </h3>
+                <div class="bg-slate-950/60 border border-slate-800/60 rounded-xl p-3.5 space-y-3 text-xs text-slate-400 leading-relaxed">
+                    <div class="flex items-start space-x-2">
+                        <span class="font-bold text-pink-400 flex-shrink-0 w-4">1.</span>
+                        <p><strong class="text-pink-300 font-semibold">พนักงานขาย :</strong> เลือกประเภทลูกค้า, ออกใบร่างใบเสนอราคา (Draft QT), เพิ่มสินค้า, และใส่ส่วนลดพิเศษ</p>
+                    </div>
+                    <div class="flex items-start space-x-2">
+                        <span class="font-bold text-amber-400 flex-shrink-0 w-4">2.</span>
+                        <p><strong class="text-amber-300 font-semibold">ระบบหลังบ้าน (ERP Engine):</strong> ตรวจสอบสถานะลูกค้าอัตโนมัติ, คำนวณมูลค่า (Subtotal, VAT, Net), และตรวจสอบ Credit Limit</p>
+                    </div>
+                    <div class="flex items-start space-x-2">
+                        <span class="font-bold text-yellow-500 flex-shrink-0 w-4">3.</span>
+                        <p><strong class="text-yellow-400 font-semibold">ผู้จัดการฝ่ายขาย :</strong> ตรวจสอบและอนุมัติใบเสนอราคา (Approve/Reject) ตามเงื่อนไขธุรกิจ (ส่วนลด > 10% หรือเกินวงเงินเครดิต)</p>
+                    </div>
+                    <div class="flex items-start space-x-2">
+                        <span class="font-bold text-emerald-400 flex-shrink-0 w-4">4.</span>
+                        <p><strong class="text-emerald-300 font-semibold">ระบบปลายทาง (Output Integration):</strong> ออกเลขที่ QT ทางการ, จำลองการส่งอีเมล PDF ให้ลูกค้า และอัปเดต Pipeline Dashboard แบบเรียลไทม์</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ERP Audit Logs Monitor -->
+            <div class="mt-6 border-t border-slate-800 pt-4">
+                <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 flex items-center justify-between">
+                    <span>บันทึกระบบ (System Audit Log)</span>
+                    <button onclick="clearLogs()" class="text-[10px] text-slate-500 hover:text-slate-300 underline">ล้าง Log</button>
+                </h3>
+                <div id="system-logs" class="bg-slate-950 p-3 rounded font-mono text-xs text-indigo-400 h-32 overflow-y-auto space-y-1 border border-slate-800">
+                    <!-- Logs will load dynamically -->
+                    <div class="text-slate-500">[01:52:00] ระบบบอร์ดแคสท์พร้อมทำงาน...</div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- RIGHT COLUMN: INTERACTIVE SIMULATOR DESK -->
+        <main class="flex-1 p-4 lg:p-8 overflow-y-auto">
+
+            <!-- MAIN WORKSPACE VIEWS -->
+            <div class="max-w-5xl mx-auto space-y-6">
+
+                <!-- MAIN WORKSPACE CONTAINER -->
+                <div id="workspace-card" class="bg-white rounded-2xl shadow-sm border border-slate-200 transition-all duration-300 overflow-hidden">
+                    
+                    <!-- DYNAMIC VIEW LOADER -->
+                    <div id="active-view">
+                        <!-- Content will be injected dynamically -->
+                    </div>
+
+                </div>
+
+                <!-- MINI PIPELINE DASHBOARD (Bottom Integration Visual) -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-md font-bold text-slate-900 flex items-center space-x-1.5">
+                                <i data-lucide="bar-chart-3" class="w-5 h-5 text-indigo-600"></i>
+                                <span>สรุป Pipeline รายได้ที่คาดการณ์ (Sales Performance Pipeline)</span>
+                            </h3>
+                            <p class="text-xs text-slate-500">จำลองผลลัพธ์ที่จะถูกอัปเดตลง Dashboard ทันทีเมื่อใบเสนอราคาได้รับการอนุมัติ</p>
+                        </div>
+                        <div class="mt-2 sm:mt-0 text-right">
+                            <span class="text-xs text-slate-500">ยอดรวมเป้าหมายรายได้ (Approved pipeline)</span>
+                            <p id="total-pipeline-display" class="text-lg font-black text-indigo-600">฿ 0.00</p>
+                        </div>
+                    </div>
+
+                    <!-- Custom Pipeline Visual Chart Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-indigo-50 border border-indigo-100 p-4 rounded-xl">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-indigo-700">กำลังร่าง / ตรวจสอบ (AE Draft)</span>
+                                <span id="pipeline-draft-count" class="bg-indigo-200 text-indigo-800 text-[10px] px-2 py-0.5 rounded-full font-bold">0 ใบ</span>
+                            </div>
+                            <p id="pipeline-draft-value" class="text-md font-bold text-indigo-900 mt-2">฿0.00</p>
+                            <div class="w-full bg-indigo-200/50 h-1.5 rounded-full mt-3 overflow-hidden">
+                                <div id="bar-draft" class="bg-indigo-600 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <div class="bg-amber-50 border border-amber-100 p-4 rounded-xl">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-amber-700">รอการอนุมัติ (Pending Approval)</span>
+                                <span id="pipeline-pending-count" class="bg-amber-200 text-amber-800 text-[10px] px-2 py-0.5 rounded-full font-bold">0 ใบ</span>
+                            </div>
+                            <p id="pipeline-pending-value" class="text-md font-bold text-amber-900 mt-2">฿0.00</p>
+                            <div class="w-full bg-amber-200/50 h-1.5 rounded-full mt-3 overflow-hidden">
+                                <div id="bar-pending" class="bg-amber-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <div class="bg-emerald-50 border border-emerald-100 p-4 rounded-xl">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-emerald-700">อนุมัติแล้ว (Approved & Pipeline)</span>
+                                <span id="pipeline-approved-count" class="bg-emerald-200 text-emerald-800 text-[10px] px-2 py-0.5 rounded-full font-bold">0 ใบ</span>
+                            </div>
+                            <p id="pipeline-approved-value" class="text-md font-bold text-emerald-900 mt-2">฿0.00</p>
+                            <div class="w-full bg-emerald-200/50 h-1.5 rounded-full mt-3 overflow-hidden">
+                                <div id="bar-approved" class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- UI Custom Toast Notifications -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+    <!-- MAIN JAVASCRIPT LOGIC & STATE MANAGEMENT -->
+    <script>
+        // --- 1. STATE MANAGEMENT ---
+        let currentStep = 1; // Workflow visualizer steps
+        let selectedCustomer = null;
+        let cart = [];
+        let discountPercent = 0;
+        let rejectReason = "";
+        let finalStatus = "Draft"; // Draft, Pending, Approved, Rejected, Blocked
+        let quotationNumber = "QT-202607-XXXX";
+        let isConvertedToSO = false;
+
+        // Mock Database
+        const customers = [
+            { id: "C001", name: "บจก. สยาม คอร์ปอเรชั่น (Siam Corp)", status: "Active", type: "นิติบุคคลรายใหญ่", creditLimit: 500000, address: "99/1 อาคารสยามสแควร์ ชั้น 15 ถ.พระราม 1 ปทุมวัน กรุงเทพฯ 10330" },
+            { id: "C002", name: "ร้าน สมศักดิ์ สเตชั่น (Somsak Station)", status: "Suspended", type: "บุคคลธรรมดา / ค้าปลีก", creditLimit: 20000, address: "42 หมู่ 3 ตลาดเทศบาลเมืองขอนแก่น อ.เมือง จ.ขอนแก่น 40000" },
+            { id: "C003", name: "บจก. เทคโนโลยีล้ำสมัย (Innovate Tech)", status: "Active", type: "นิติบุคคล (SME)", creditLimit: 120000, address: "888/24 คอนโดเทคซิตี้ ถ.รัชดาภิเษก ห้วยขวาง กรุงเทพฯ 10310" }
+        ];
+
+        const products = [
+            { id: "P001", name: "Enterprise ERP Software Suite (ลิขสิทธิ์ซอฟต์แวร์)", price: 85000, description: "ระบบ ERP แบบ Cloud พร้อมสิทธิ์ผู้ใช้ 10 Users สัญญา 1 ปี" },
+            { id: "P002", name: "จัดอบรมการใช้งาน ERP & Onsite Setup (บริการ)", price: 15000, description: "คอร์สอมรมการตั้งค่าและช่วยเหลือหน้างาน 2 วันทำการ" },
+            { id: "P003", name: "Server Hosting Premium Cloud (ไอทีเซอร์วิส)", price: 6500, description: "Hosting ความเร็วสูง 2 vCPU 8GB RAM สัญญา 1 ปี" }
+        ];
+
+        // Pipeline Mock DB to hold created items
+        let quotationsDb = [
+            { id: "QT-202607-0021", customer: "บจก. สยาม คอร์ปอเรชั่น (Siam Corp)", amount: 350000, status: "Approved" },
+            { id: "QT-202607-0022", customer: "บจก. เทคโนโลยีล้ำสมัย (Innovate Tech)", amount: 85000, status: "Approved" },
+            { id: "QT-202607-0023", customer: "บจก. เทคโนโลยีล้ำสมัย (Innovate Tech)", amount: 140000, status: "Pending" }
+        ];
+
+        // --- 2. STARTUP & LIFE CYCLE ---
+        window.onload = function() {
+            lucide.createIcons();
+            loadView('step1_customer_select');
+            updatePipelineDashboard();
+            addSystemLog("ระบบเตรียมความพร้อม... คอนฟิกระบบเสร็จสิ้น");
+        };
+
+        // UI View Dispatcher
+        function loadView(viewName) {
+            const container = document.getElementById('active-view');
+            
+            if (viewName === 'step1_customer_select') {
+                updateWorkflowTracker(1);
+                container.innerHTML = renderCustomerSelect();
+            } else if (viewName === 'suspended_blocked') {
+                updateWorkflowTracker(2);
+                container.innerHTML = renderSuspendedBlocked();
+            } else if (viewName === 'step3_editor') {
+                updateWorkflowTracker(3);
+                container.innerHTML = renderQuotationEditor();
+            } else if (viewName === 'step4_approval_pending') {
+                updateWorkflowTracker(4);
+                container.innerHTML = renderApprovalPending();
+            } else if (viewName === 'step5_approved') {
+                updateWorkflowTracker(5);
+                container.innerHTML = renderApprovedSuccess();
+            }
+            
+            // Re-bind Lucide icons
+            lucide.createIcons();
+        }
+
+        // --- 3. RENDERING ENGINE (VIEWS) ---
+
+        // View 1: Customer Select Screen
+        function renderCustomerSelect() {
+            let customerOptions = customers.map(cust => `
+                <div onclick="selectCustomer('${cust.id}')" class="group border border-slate-200 hover:border-indigo-500 rounded-xl p-4 cursor-pointer transition-all hover:bg-slate-50 duration-200">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="inline-block text-[11px] font-bold ${cust.type.includes('นิติบุคคล') ? 'bg-indigo-100 text-indigo-700' : 'bg-amber-100 text-amber-700'} px-2 py-0.5 rounded mb-2">${cust.type}</span>
+                            <h4 class="font-bold text-slate-800 text-base group-hover:text-indigo-600 transition-colors">${cust.name}</h4>
+                            <p class="text-xs text-slate-500 mt-1"><span class="font-semibold">ที่อยู่:</span> ${cust.address}</p>
+                        </div>
+                        <div class="text-right flex flex-col items-end">
+                            ${cust.status === 'Active' 
+                                ? '<span class="inline-flex items-center bg-emerald-100 text-emerald-800 text-xs px-2.5 py-0.5 rounded-full font-semibold border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1"></span>ปกติ / Active</span>' 
+                                : '<span class="inline-flex items-center bg-rose-100 text-rose-800 text-xs px-2.5 py-0.5 rounded-full font-semibold border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-500 mr-1"></span>ระงับ / Suspended</span>'
+                            }
+                            <span class="text-xs text-slate-400 mt-2">เครดิตวงเงิน: ฿${cust.creditLimit.toLocaleString()}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            return `
+                <div class="p-6">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
+                        <div>
+                            <span class="text-xs font-bold text-pink-500 uppercase tracking-widest">ขั้นตอนที่ 1 / 5 • บทบาท: พนักงานขาย (AE)</span>
+                            <h3 class="text-xl font-bold text-slate-900 mt-1">เริ่มต้นกระบวนการขาย: ค้นหาและเลือกกลุ่มเป้าหมายลูกค้า</h3>
+                        </div>
+                        <i data-lucide="users" class="w-8 h-8 text-indigo-500"></i>
+                    </div>
+
+                    <p class="text-slate-600 text-sm mb-6 leading-relaxed">
+                        ยินดีต้อนรับสู่โปรแกรมจำลองการออกเอกสารขาย ในระบบ ERP จริง พนักงานฝ่ายขาย (AE) จะต้องระบุประเภทคู่ค้าก่อนเสมอ เพื่อให้ระบบหลังบ้านรันโมดูลตรวจสอบสิทธิ์และการจัดการความเสี่ยงด้านเครดิต (Credit Check Logic)
+                    </p>
+
+                    <div class="space-y-4">
+                        <label class="block text-xs font-bold uppercase text-slate-400 tracking-wider">เลือกข้อมูลลูกค้าที่ต้องการออกใบเสนอราคา:</label>
+                        <div class="grid grid-cols-1 gap-4">
+                            ${customerOptions}
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 bg-slate-50 rounded-xl p-4 border border-slate-200 flex items-start space-x-3 text-xs text-slate-500">
+                        <i data-lucide="info" class="w-5 h-5 text-slate-400 flex-shrink-0 mt-0.5"></i>
+                        <div>
+                            <span class="font-bold text-slate-700">คำแนะนำการจำลอง:</span> 
+                            ทดลองเลือก <strong class="text-rose-600 font-semibold">"ร้าน สมศักดิ์ สเตชั่น (Suspended)"</strong> เพื่อดูการป้องกันเวิร์กโฟลว์ของระบบบล็อกการสร้างเอกสารอัตโนมัติ หรือเลือกลูกค้าที่เป็นกลุ่ม <strong class="text-emerald-600 font-semibold">Active</strong> เพื่อเข้าสู่อินเตอร์เฟสสร้างใบเสนอราคาขั้นต่อไป
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // View 2: Suspended Block Screen
+        function renderSuspendedBlocked() {
+            return `
+                <div class="p-8 text-center">
+                    <div class="mx-auto flex items-center justify-center h-20 w-20 rounded-full bg-rose-100 border-2 border-rose-200 text-rose-600 mb-6 animate-bounce">
+                        <i data-lucide="shield-alert" class="w-10 h-10"></i>
+                    </div>
+                    
+                    <span class="text-xs font-bold text-rose-500 uppercase tracking-wider">LOCK ระบบ: ปฏิเสธการสร้างเอกสาร (SYS-BLOCK-02)</span>
+                    <h3 class="text-2xl font-black text-slate-900 mt-2">ระงับการซื้อขาย! ลูกค้าติดแบล็กลิสต์สถานะ Suspended</h3>
+                    
+                    <div class="max-w-md mx-auto mt-4 bg-slate-50 p-4 rounded-xl border border-slate-200 text-left text-xs space-y-2">
+                        <div class="flex justify-between border-b pb-1.5"><span class="text-slate-400">ลูกค้าเป้าหมาย:</span> <strong class="text-slate-700">${selectedCustomer.name}</strong></div>
+                        <div class="flex justify-between border-b pb-1.5"><span class="text-slate-400">วงเงินที่ติดค้าง:</span> <strong class="text-rose-600">฿${selectedCustomer.creditLimit.toLocaleString()} (เกินกำหนดชำระ > 90 วัน)</strong></div>
+                        <div class="flex justify-between"><span class="text-slate-400">รหัสเงื่อนไข:</span> <strong class="text-slate-700">BUSINESS_RULE_SUSPEND_FORCE_LOCK</strong></div>
+                    </div>
+
+                    <p class="text-slate-500 text-sm max-w-lg mx-auto mt-6">
+                        ด้วยระบบตรวจสอบแบบ Real-time API, ERP ได้ระงับการสร้างใบเสนอราคาแก่ลูกค้ากลุ่ม Suspended เพื่อหลีกเลี่ยงภาระหนี้เสีย (Bad Debt) คุณไม่สามารถดำเนินการร่างราคาสินค้าต่อได้ กรุณาติดต่อฝ่ายจัดการการเงิน
+                    </p>
+
+                    <div class="mt-8 flex flex-col sm:flex-row justify-center space-y-2 sm:space-y-0 sm:space-x-3">
+                        <button onclick="loadView('step1_customer_select')" class="flex items-center justify-center space-x-1.5 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition">
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                            <span>เลือกผู้ติดต่ออื่น</span>
+                        </button>
+                        <button onclick="overrideUnblock()" class="flex items-center justify-center space-x-1.5 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition">
+                            <i data-lucide="key" class="w-4 h-4"></i>
+                            <span>ขอรหัสปลดล็อคชั่วคราว (Bypass)</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // View 3: Quotation Editor & Backend Calculator
+        function renderQuotationEditor() {
+            let selectedProductsHtml = products.map(prod => {
+                const cartItem = cart.find(item => item.id === prod.id);
+                const currentQty = cartItem ? cartItem.qty : 0;
+                return `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 py-3.5 space-y-2 sm:space-y-0">
+                        <div class="max-w-md">
+                            <h4 class="font-bold text-sm text-slate-800">${prod.name}</h4>
+                            <p class="text-xs text-slate-500 mt-0.5">${prod.description}</p>
+                            <span class="inline-block mt-1 font-mono text-xs text-slate-700 font-bold">฿${prod.price.toLocaleString()} / หน่วย</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="updateQty('${prod.id}', ${currentQty - 1})" class="w-8 h-8 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition flex items-center justify-center">-</button>
+                            <span class="w-10 text-center font-bold text-sm font-mono">${currentQty}</span>
+                            <button onclick="updateQty('${prod.id}', ${currentQty + 1})" class="w-8 h-8 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-bold transition flex items-center justify-center">+</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Calculations
+            const subtotal = cart.reduce((acc, curr) => acc + (curr.price * curr.qty), 0);
+            const discountAmount = subtotal * (discountPercent / 100);
+            const amountAfterDiscount = subtotal - discountAmount;
+            const vat = amountAfterDiscount * 0.07;
+            const netAmount = amountAfterDiscount + vat;
+
+            // Generate temporary values
+            const overCredit = netAmount > selectedCustomer.creditLimit;
+            const overDiscount = discountPercent > 10;
+
+            return `
+                <div class="p-6">
+                    <!-- Step Indicator Header -->
+                    <div class="flex flex-col md:flex-row md:items-center justify-between border-b border-slate-100 pb-4 mb-6">
+                        <div>
+                            <span class="text-xs font-bold text-pink-500 uppercase tracking-widest">ขั้นตอนที่ 3 / 5 • บทบาท: พนักงานขาย (AE) & ระบบหลังบ้าน</span>
+                            <h3 class="text-xl font-bold text-slate-900 mt-1">โมดูลสร้างร่างข้อเสนอสินค้าและการเงิน (Draft Quotation Engine)</h3>
+                        </div>
+                        <div class="bg-indigo-50 border border-indigo-100 p-2.5 rounded-lg text-right mt-2 md:mt-0 flex items-center space-x-2.5">
+                            <i data-lucide="user-check" class="w-5 h-5 text-indigo-600"></i>
+                            <div class="text-left text-xs">
+                                <span class="text-slate-400 block font-semibold text-[10px] uppercase">คู่ค้าปัจจุบันที่กำลังทำรายการ</span>
+                                <strong class="text-indigo-900">${selectedCustomer.name}</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                        
+                        <!-- Left Sub-column: Add Items & Set Discount -->
+                        <div class="lg:col-span-7 space-y-6">
+                            <div>
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center justify-between">
+                                    <span>เลือกรายการสินค้าที่ประสงค์จะขาย:</span>
+                                    <span class="text-[11px] text-indigo-500 bg-indigo-50 px-2 py-0.5 rounded">สิทธิ์ผู้ใช้งานพร้อมอัปเดต</span>
+                                </h4>
+                                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+                                    ${selectedProductsHtml}
+                                </div>
+                            </div>
+
+                            <!-- Discount Setting -->
+                            <div>
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">ปรับปรุงส่วนลดและสิทธิพิเศษ (Discount Module)</h4>
+                                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                                    <div class="max-w-sm text-xs text-slate-500">
+                                        <p class="font-bold text-slate-700">เงื่อนไขสิทธิ์ส่วนลดจำกัดทางธุรกิจ (Business Rules):</p>
+                                        <p class="mt-1">ส่วนลด ≤ 10% จะผ่านอนุมัติทันทีอัตโนมัติ หากให้ส่วนลดมากกว่า 10% จะต้องติดสถานะรอผู้จัดการอนุมัติ</p>
+                                    </div>
+                                    <div class="w-full sm:w-44 flex items-center space-x-2 bg-white border border-slate-300 rounded-lg p-2 shadow-inner">
+                                        <input type="number" id="input-discount" value="${discountPercent}" min="0" max="99" onchange="adjustDiscount(this.value)" class="w-full text-center font-bold text-lg text-indigo-600 focus:outline-none focus:ring-0">
+                                        <span class="text-slate-400 font-bold pr-2">%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Sub-column: Live Calculation & ERP Validation Rules -->
+                        <div class="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
+                            <div>
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 border-b pb-2 mb-3">สรุปผลคำนวณเงินสดหลังบ้าน (Calculations)</h4>
+                                
+                                <div class="space-y-2 font-mono text-sm">
+                                    <div class="flex justify-between">
+                                        <span class="text-slate-500">ยอดรวมสินค้า (Subtotal):</span>
+                                        <span class="font-bold text-slate-800">฿${subtotal.toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
+                                    </div>
+                                    <div class="flex justify-between text-rose-600">
+                                        <span>ส่วนลด (${discountPercent}%):</span>
+                                        <span class="font-bold">-฿${discountAmount.toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
+                                    </div>
+                                    <div class="flex justify-between border-t pt-2">
+                                        <span class="text-slate-500">ยอดหลังหักส่วนลด:</span>
+                                        <span class="font-bold text-slate-800">฿${amountAfterDiscount.toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-slate-500">ภาษีมูลค่าเพิ่ม (VAT 7%):</span>
+                                        <span class="font-bold text-slate-800">฿${vat.toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
+                                    </div>
+                                    <div class="flex justify-between border-t-2 border-double border-slate-300 pt-2 text-base">
+                                        <span class="font-bold text-slate-800">มูลค่าสุทธิ (Net Amount):</span>
+                                        <strong class="font-black text-indigo-600">฿${netAmount.toLocaleString(undefined, {minimumFractionDigits: 2})}</strong>
+                                    </div>
+                                </div>
+
+                                <!-- Alert indicators / Business Rules status checker -->
+                                <div class="mt-6 space-y-2">
+                                    <h5 class="text-[10px] font-bold uppercase tracking-wider text-slate-400">การวิเคราะห์พิกัดกฎธุรกิจ (Business Rules Evaluation)</h5>
+                                    
+                                    <!-- Discount Indicator -->
+                                    <div class="flex items-center justify-between text-xs p-2.5 rounded-lg border ${overDiscount ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800'}">
+                                        <span class="flex items-center space-x-1.5 font-medium">
+                                            <i data-lucide="${overDiscount ? 'alert-triangle' : 'check-circle'}" class="w-4 h-4"></i>
+                                            <span>เงื่อนไขส่วนลดพิเศษ (${discountPercent}%)</span>
+                                        </span>
+                                        <strong class="font-semibold">${overDiscount ? 'ต้องการขอสิทธิ์อนุมัติ' : 'ผ่านเงื่อนไข'}</strong>
+                                    </div>
+
+                                    <!-- Credit Limit Indicator -->
+                                    <div class="flex items-center justify-between text-xs p-2.5 rounded-lg border ${overCredit ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800'}">
+                                        <span class="flex items-center space-x-1.5 font-medium">
+                                            <i data-lucide="${overCredit ? 'alert-triangle' : 'check-circle'}" class="w-4 h-4"></i>
+                                            <span>เทียบวงเงินสินเชื่อคู่ค้า</span>
+                                        </span>
+                                        <div class="text-right">
+                                            <strong class="font-semibold block">${overCredit ? 'วงเงินเครดิตไม่พอ' : 'วงเงินเครดิตเพียงพอ'}</strong>
+                                            <span class="text-[10px] text-slate-500">เครดิตจำกัด: ฿${selectedCustomer.creditLimit.toLocaleString()}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-6 pt-4 border-t border-slate-200 flex flex-col space-y-2">
+                                ${subtotal === 0 
+                                    ? '<p class="text-rose-500 text-xs text-center font-semibold animate-pulse">กรุณาเพิ่มรายการสินค้าอย่างน้อย 1 รายการเพื่อดำเนินการต่อ</p>' 
+                                    : ''
+                                }
+                                <div class="flex space-x-2">
+                                    <button onclick="loadView('step1_customer_select')" class="w-1/3 py-2 px-3 border border-slate-300 text-slate-600 hover:bg-slate-100 rounded-lg text-xs font-semibold transition">
+                                        กลับหน้านี้
+                                    </button>
+                                    <button onclick="processQuotationRules(${subtotal}, ${netAmount})" ${subtotal === 0 ? 'disabled' : ''} class="w-2/3 py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold text-xs rounded-lg transition text-center shadow-md">
+                                        ประมวลผลกฎทางธุรกิจ & ส่งตรวจ
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            `;
+        }
+
+        // View 4: Approval Screen (Approver role)
+        function renderApprovalPending() {
+            const subtotal = cart.reduce((acc, curr) => acc + (curr.price * curr.qty), 0);
+            const discountAmount = subtotal * (discountPercent / 100);
+            const amountAfterDiscount = subtotal - discountAmount;
+            const vat = amountAfterDiscount * 0.07;
+            const netAmount = amountAfterDiscount + vat;
+
+            const overCredit = netAmount > selectedCustomer.creditLimit;
+            const overDiscount = discountPercent > 10;
+
+            return `
+                <div class="p-6">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
+                        <div>
+                            <span class="text-xs font-bold text-amber-500 uppercase tracking-widest">ขั้นตอนที่ 4 / 5 • บทบาท: ผู้จัดการฝ่ายขาย (Sales Manager)</span>
+                            <h3 class="text-xl font-bold text-slate-900 mt-1">แผงควบคุมการพิจารณาอนุมัติเงื่อนไข (Pending Approval override Dashboard)</h3>
+                        </div>
+                        <span class="animate-pulse inline-flex items-center bg-amber-100 text-amber-800 text-xs px-2.5 py-1 rounded-full font-bold border border-emerald-200">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1"></span>
+                            รอผู้มีอำนาจตัดสินใจ
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                        
+                        <!-- Left info card -->
+                        <div class="lg:col-span-7 space-y-4">
+                            <div class="bg-amber-50 border border-amber-100 p-4 rounded-xl text-amber-800 text-xs space-y-2">
+                                <h4 class="font-bold flex items-center space-x-1.5 text-sm">
+                                    <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                                    <span>สรุปความเบี่ยงเบนจากเงื่อนไขสิทธิ์ทั่วไป</span>
+                                </h4>
+                                <ul class="list-disc pl-5 space-y-1">
+                                    ${overDiscount ? `<li>AE ประสงค์จะเพิ่มส่วนลดคิดเป็น <strong>${discountPercent}%</strong> ซึ่งสูงเกินอัตราทั่วไปที่กำหนดไว้ไม่เกิน 10%</li>` : ''}
+                                    ${overCredit ? `<li>ยอดเงินสุทธิของสัญญา <strong>฿${netAmount.toLocaleString(undefined, {minimumFractionDigits: 2})}</strong> สูงเกินวงเงินอนุมัติสินเชื่อคู่ค้า (฿${selectedCustomer.creditLimit.toLocaleString()})</li>` : ''}
+                                </ul>
+                            </div>
+
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                                <h4 class="text-xs font-bold uppercase text-slate-400 mb-3">รายละเอียดใบขอเสนอราคาที่รอการพิจารณา</h4>
+                                <div class="text-xs space-y-2">
+                                    <div class="flex justify-between"><span class="text-slate-500">ผู้ทำรายการ:</span> <span class="font-semibold text-slate-800">AE สมรักษ์ คนขยัน</span></div>
+                                    <div class="flex justify-between"><span class="text-slate-500">ลูกค้าเป้าหมาย:</span> <span class="font-semibold text-slate-800">${selectedCustomer.name}</span></div>
+                                    <div class="flex justify-between"><span class="text-slate-500">สัญญายอดเงินรวมสุทธิ:</span> <span class="font-bold text-indigo-600">฿${netAmount.toLocaleString(undefined, {minimumFractionDigits: 2})}</span></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">หมายเหตุประกอบการพิจารณา (กรณีปฏิเสธโปรดระบุสาเหตุเพื่อให้ AE นำไปปรับปรุง):</label>
+                                <textarea id="text-reject-reason" placeholder="เช่น ขอให้ลดราคาลง 5% หรือส่งเอกสารค้ำประกันวงเงินเพิ่มเติม..." class="w-full h-24 bg-white border border-slate-300 rounded-xl p-3 text-xs focus:ring-1 focus:ring-indigo-500 focus:outline-none"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Action panel right -->
+                        <div class="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
+                            <div class="space-y-4">
+                                <h4 class="text-xs font-bold uppercase text-slate-400 tracking-wider">แผงจำลองการควบคุม</h4>
+                                <p class="text-xs text-slate-500 leading-relaxed">
+                                    ในฐานะผู้จัดการฝ่ายขาย คุณมีสิทธิ์เลือกปรับปรุงเวิร์กโฟลว์นี้ได้ 2 ทาง:
+                                </p>
+                                <div class="space-y-2">
+                                    <button onclick="approveOverride()" class="w-full flex items-center justify-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl text-xs transition shadow">
+                                        <i data-lucide="check" class="w-4 h-4"></i>
+                                        <span>อนุมัติผ่านกรณีพิเศษ (Approved / Override)</span>
+                                    </button>
+                                    <button onclick="rejectBackToDraft()" class="w-full flex items-center justify-center space-x-2 bg-rose-600 hover:bg-rose-700 text-white font-bold py-3 px-4 rounded-xl text-xs transition shadow">
+                                        <i data-lucide="x" class="w-4 h-4 font-bold"></i>
+                                        <span>ปฏิเสธคำขอและส่งกลับ (Reject to Draft)</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="mt-6 pt-4 border-t border-slate-200">
+                                <p class="text-[10px] text-slate-400 text-center">
+                                    *กรณีปฏิเสธ (Reject) ระบบจะทำการส่งเอกสารใบเสนอราคาฉบับนี้ กลับไปยังเวิร์กโฟลว์ที่ 3 เพื่อให้ AE ได้ทำรายการแก้ไขตามเหตุผล
+                                </p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            `;
+        }
+
+        // View 5: Approved & Successful Outputs
+        function renderApprovedSuccess() {
+            const subtotal = cart.reduce((acc, curr) => acc + (curr.price * curr.qty), 0);
+            const discountAmount = subtotal * (discountPercent / 100);
+            const amountAfterDiscount = subtotal - discountAmount;
+            const vat = amountAfterDiscount * 0.07;
+            const netAmount = amountAfterDiscount + vat;
+
+            const cartLines = cart.map(item => `
+                <tr class="border-b border-slate-100 text-xs">
+                    <td class="py-2.5 text-slate-800 font-semibold">${item.name}</td>
+                    <td class="py-2.5 text-center font-mono">${item.qty}</td>
+                    <td class="py-2.5 text-right font-mono">฿${item.price.toLocaleString()}</td>
+                    <td class="py-2.5 text-right font-mono">฿${(item.price * item.qty).toLocaleString()}</td>
+                </tr>
+            `).join('');
+
+            return `
+                <div class="p-6">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between border-b border-slate-100 pb-4 mb-6">
+                        <div>
+                            <span class="text-xs font-bold text-emerald-500 uppercase tracking-widest">ขั้นตอนที่ 5 / 5 • บทบาท: ระบบปลายทาง & บูรณาการผลลัพธ์</span>
+                            <h3 class="text-xl font-bold text-slate-900 mt-1">การประมวลผลปลายทางและจัดพิมพ์ใบเสนอราคา (Output Integration)</h3>
+                        </div>
+                        <div class="flex items-center space-x-2 mt-2 md:mt-0">
+                            <span class="inline-flex items-center bg-emerald-100 text-emerald-800 text-xs px-2.5 py-1 rounded-full font-bold border border-emerald-200">
+                                <i data-lucide="check-circle" class="w-3.5 h-3.5 mr-1 text-emerald-500"></i>
+                                ออกเอกสารสำเร็จ
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                        
+                        <!-- Left Column: Simulated Digital Document (PDF Visualizer) -->
+                        <div class="lg:col-span-7">
+                            <div class="border border-slate-300 rounded-xl bg-white shadow-lg overflow-hidden flex flex-col justify-between" style="min-height: 480px;">
+                                <!-- Document Header -->
+                                <div class="bg-slate-900 text-white p-4 flex justify-between items-center text-xs">
+                                    <div class="flex items-center space-x-1.5">
+                                        <i data-lucide="file-text" class="w-4 h-4 text-indigo-400"></i>
+                                        <span class="font-bold">ระบบแสดงผลพรีวิว PDF จำลอง</span>
+                                    </div>
+                                    <div class="text-slate-400 text-[11px]">เอกสารทางการผ่านระบบ ERP</div>
+                                </div>
+
+                                <!-- PDF Invoice Content Area -->
+                                <div class="p-6 space-y-4 flex-1">
+                                    <!-- Letterhead -->
+                                    <div class="flex justify-between items-start border-b pb-3 border-slate-200">
+                                        <div>
+                                            <h4 class="font-bold text-base text-slate-900">บริษัท ฟลอว์เอ็กซ์ จำกัด</h4>
+                                            <p class="text-[10px] text-slate-500">123/45 ถนนนราธิวาสราชนครินทร์ สาทร กรุงเทพฯ 10120</p>
+                                        </div>
+                                        <div class="text-right">
+                                            <span class="text-xs font-bold text-indigo-600">ใบเสนอราคา / QUOTATION</span>
+                                            <p class="font-mono text-[10px] text-slate-600 font-bold mt-1">${quotationNumber}</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Customer Details Info inside PDF -->
+                                    <div class="grid grid-cols-2 gap-4 text-[10px]">
+                                        <div>
+                                            <span class="text-slate-400 block font-semibold">ข้อมูลผู้รับบริการ:</span>
+                                            <strong class="text-slate-800 block mt-0.5">${selectedCustomer.name}</strong>
+                                            <span class="text-slate-500 block mt-0.5">${selectedCustomer.address}</span>
+                                        </div>
+                                        <div class="text-right">
+                                            <span class="text-slate-400 block font-semibold">ข้อมูลเอกสารการเงิน:</span>
+                                            <span class="text-slate-600 block mt-0.5"><span class="font-medium">วันที่ออก:</span> 7 กรกฎาคม 2026</span>
+                                            <span class="text-slate-600 block"><span class="font-medium">ยืนยันราคา:</span> 30 วันนับจากวันที่ออก</span>
+                                            <span class="text-slate-600 block"><span class="font-medium">ผู้ทำรายการ:</span> AE สมรักษ์ (สปอนเซอร์สิทธิพิเศษ)</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Item Table -->
+                                    <table class="w-full text-left">
+                                        <thead>
+                                            <tr class="border-b-2 border-slate-200 text-slate-400 text-[9px] uppercase font-bold">
+                                                <th class="py-1">รายละเอียดสินค้า/บริการ</th>
+                                                <th class="py-1 text-center w-12">จำนวน</th>
+                                                <th class="py-1 text-right w-24">ราคา/หน่วย</th>
+                                                <th class="py-1 text-right w-24">รวมเงิน</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${cartLines}
+                                        </tbody>
+                                    </table>
+
+                                    <!-- Totals Section -->
+                                    <div class="flex justify-between items-end pt-2 text-[10px]">
+                                        <div class="text-slate-400 max-w-xs italic">
+                                            หมายเหตุ: ราคาทั้งหมดยังไม่รวมการติดตั้งระบบส่วนตัวเสริมอื่น ๆ และค่าใช้จ่ายบริการบำรุงรักษาปีถัดไป
+                                        </div>
+                                        <div class="w-56 font-mono space-y-1">
+                                            <div class="flex justify-between text-slate-500">
+                                                <span>รวมมูลค่าก่อนหัก:</span>
+                                                <span>฿${subtotal.toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
+                                            </div>
+                                            <div class="flex justify-between text-rose-600">
+                                                <span>ส่วนลดพิเศษ (${discountPercent}%):</span>
+                                                <span>-฿${discountAmount.toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
+                                            </div>
+                                            <div class="flex justify-between text-slate-500">
+                                                <span>ภาษีมูลค่าเพิ่ม (VAT 7%):</span>
+                                                <span>฿${vat.toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
+                                            </div>
+                                            <div class="flex justify-between border-t pt-1.5 text-xs text-indigo-700 font-black">
+                                                <span>ยอดสุทธิทั้งสิ้น:</span>
+                                                <span>฿${netAmount.toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Signature Placeholder -->
+                                <div class="bg-slate-50 p-4 border-t border-slate-100 flex justify-between items-center text-[9px] text-slate-400">
+                                    <div class="flex items-center space-x-1">
+                                        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-500"></i>
+                                        <span>เอกสารถูกเซ็นรับรองแบบดิจิทัลโดยการตรวจสอบเงื่อนไขผ่าน ERP</span>
+                                    </div>
+                                    <div class="text-right">
+                                        <span>อนุมัติออฟฟิศโดย: ฝ่ายจัดการการเงิน</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: System Integration Dashboard Action Card -->
+                        <div class="lg:col-span-5 space-y-6">
+                            
+                            <!-- Automated Integrations Trigger Status -->
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-4">
+                                <h4 class="text-xs font-bold uppercase text-slate-500 tracking-wider">ระบบอินทิเกรชั่นอัตโนมัติ (Automated Pipelines)</h4>
+                                
+                                <div class="space-y-3">
+                                    <!-- Automation 1 -->
+                                    <div class="flex items-start space-x-3 text-xs">
+                                        <div class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center flex-shrink-0">
+                                            <i data-lucide="mail-check" class="w-3.5 h-3.5"></i>
+                                        </div>
+                                        <div>
+                                            <span class="font-bold text-slate-800">Email & PDF Dispatcher:</span>
+                                            <p class="text-slate-500 text-[11px] mt-0.5">จำลองการรัน Script เพื่อแพ็ค PDF ส่งตรงให้ลูกค้าปลายทางอัตโนมัติ <strong class="text-emerald-600">[สำเร็จเรียบร้อย]</strong></p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Automation 2 -->
+                                    <div class="flex items-start space-x-3 text-xs">
+                                        <div class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center flex-shrink-0">
+                                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                                        </div>
+                                        <div>
+                                            <span class="font-bold text-slate-800">Dashboard Pipeline Updated:</span>
+                                            <p class="text-slate-500 text-[11px] mt-0.5">บวกมูลค่าสัญญา ฿${netAmount.toLocaleString()} เข้าสู่พอร์ตรายได้คาดการณ์สำเร็จ</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Automation 3 -->
+                                    <div class="flex items-start space-x-3 text-xs">
+                                        <div class="w-6 h-6 rounded-full ${isConvertedToSO ? 'bg-indigo-100 text-indigo-600' : 'bg-slate-200 text-slate-500'} flex items-center justify-center flex-shrink-0">
+                                            <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
+                                        </div>
+                                        <div>
+                                            <span class="font-bold ${isConvertedToSO ? 'text-indigo-800' : 'text-slate-600'}">พร้อมแปลงเอกสาร (Ready to Convert):</span>
+                                            <p class="text-slate-500 text-[11px] mt-0.5">สถานะอนุมัติทางการ สามารถให้ AE ดึงสัญญานี้ไปเปลี่ยนเป็นใบสั่งขาย (Sales Order) เพื่อดำเนินจัดเตรียมสินค้าต่อ</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- User Actions after success -->
+                            <div class="space-y-2">
+                                ${!isConvertedToSO ? `
+                                    <button onclick="convertToSalesOrder()" class="w-full flex items-center justify-center space-x-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-xl text-xs transition shadow-md">
+                                        <i data-lucide="arrow-right-left" class="w-4 h-4"></i>
+                                        <span>ดึงข้อมูลไปออก Sales Order (SO-202607)</span>
+                                    </button>
+                                ` : `
+                                    <div class="bg-indigo-50 border border-indigo-200 text-indigo-800 p-4 rounded-xl text-center text-xs space-y-1.5 shadow-sm">
+                                        <h5 class="font-bold flex items-center justify-center space-x-1.5">
+                                            <i data-lucide="check-check" class="w-4 h-4 text-emerald-500"></i>
+                                            <span>แปลงเอกสารเป็น Sales Order สำเร็จ!</span>
+                                        </h5>
+                                        <p class="text-[11px] text-slate-500">ระบบได้ผูกเอกสารและส่งต่อเข้าห้องจัดการสินค้าและบริการเรียบร้อยแล้ว (SO-202607-0056)</p>
+                                    </div>
+                                `}
+                                
+                                <button onclick="resetSimulator()" class="w-full flex items-center justify-center space-x-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-2.5 px-4 rounded-xl text-xs transition">
+                                    <i data-lucide="plus" class="w-4 h-4"></i>
+                                    <span>สร้างใบเสนอราคาใหม่ (New AE Cycle)</span>
+                                </button>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- 4. BUSINESS CORE LOGIC & FLOWS ---
+
+        // Selection of Customer
+        function selectCustomer(id) {
+            selectedCustomer = customers.find(c => c.id === id);
+            
+            addSystemLog(`[พนักงานขาย] ทำการระบุตัวตนคู่ค้า: ${selectedCustomer.name}`);
+            
+            // Logic validation
+            if (selectedCustomer.status === 'Suspended') {
+                addSystemLog(`[ตรวจสอบระบบ] ล็อคทันที! พบสถานะระงับซื้อขายสำหรับลูกค้า ID: ${id}`);
+                loadView('suspended_blocked');
+            } else {
+                addSystemLog(`[ตรวจสอบระบบ] อนุญาตสร้างเอกสาร • ลูกค้ากลุ่ม Active • วงเงินจำกัด ฿${selectedCustomer.creditLimit.toLocaleString()}`);
+                // Init blank cart for new document flow
+                cart = [];
+                discountPercent = 0;
+                isConvertedToSO = false;
+                loadView('step3_editor');
+            }
+        }
+
+        // Handle Override unlock for blacklisted customers
+        function overrideUnblock() {
+            addSystemLog(`[คำสั่งพิเศษ] ส่งรหัสความปลอดภัยสำหรับการ Bypass บล็อก...`);
+            showToast("ส่งรหัสความปลอดภัยพิเศษชั่วคราวผ่าน API สำเร็จ", "success");
+            
+            // Unblock and allow drafting with minimal credit
+            selectedCustomer.status = "Active";
+            selectedCustomer.creditLimit = 15000; // Restricted temporary limit
+            addSystemLog(`[ตรวจสอบระบบ] คลายการล็อคชั่วคราว (Bypass) • จำกัดวงเงินใหม่: ฿15,000`);
+            
+            loadView('step3_editor');
+        }
+
+        // Cart items Qty controller
+        function updateQty(productId, qty) {
+            if (qty < 0) return;
+            
+            const product = products.find(p => p.id === productId);
+            const cartIndex = cart.findIndex(item => item.id === productId);
+
+            if (qty === 0) {
+                if (cartIndex > -1) cart.splice(cartIndex, 1);
+                addSystemLog(`[แก้ไขสินค้า] ลบสินค้าออกจากรายการร่าง: ${product.name}`);
+            } else {
+                if (cartIndex > -1) {
+                    cart[cartIndex].qty = qty;
+                } else {
+                    cart.push({
+                        id: product.id,
+                        name: product.name,
+                        price: product.price,
+                        qty: qty
+                    });
+                }
+                addSystemLog(`[แก้ไขสินค้า] ปรับรายการจำนวนคลัง: ${product.name} เป็น ${qty} หน่วย`);
+            }
+
+            // Live recalculation render
+            loadView('step3_editor');
+        }
+
+        // Change discount percent
+        function adjustDiscount(val) {
+            const numericVal = Math.max(0, Math.min(99, Number(val)));
+            discountPercent = numericVal;
+            addSystemLog(`[แก้ไขส่วนลด] ฝ่ายขายปรับส่วนลดพิเศษสำหรับสัญญานี้เป็น: ${discountPercent}%`);
+            loadView('step3_editor');
+        }
+
+        // Business rules core processing engine
+        function processQuotationRules(subtotal, netAmount) {
+            addSystemLog(`[ERP Engine] ตรวจสอบเงื่อนไขการเงิน: ยอดสุทธิ ฿${netAmount.toLocaleString()} / สิทธิ์ส่วนลด ${discountPercent}%`);
+
+            const overCredit = netAmount > selectedCustomer.creditLimit;
+            const overDiscount = discountPercent > 10;
+
+            if (overCredit || overDiscount) {
+                addSystemLog(`[ข้อจำกัดกฎธุรกิจ] เอกสารมีความขัดแย้ง: ${overCredit ? 'ยอดเกินวงเงินเครดิต ' : ''}${overDiscount ? 'ส่วนลดมากกว่า 10%' : ''}`);
+                addSystemLog(`[การเชื่อมโยงระบบ] เปลี่ยนสถานะเอกสารเป็น "Pending Approval" • รอผู้จัดการอนุมัติ`);
+                
+                showToast("พบความขัดแย้งกับเงื่อนไขปกติ! เอกสารกำลังเข้าคิวรอผู้จัดการพิจารณา", "warning");
+                loadView('step4_approval_pending');
+            } else {
+                // Auto Approved
+                addSystemLog(`[การตรวจสอบอัตโนมัติ] สอดคล้องตามเกณฑ์มาตรฐาน • เปลี่ยนสถานะเอกสารเป็น "Approved"`);
+                showToast("ยอดเงินและส่วนลดผ่านเงื่อนไขปกติ! ระบบอนุมัติใบเสนอราคาอัตโนมัติ", "success");
+                
+                finalizeApprovedQuotation(netAmount);
+            }
+        }
+
+        // Manager Overrides/Approves quotation
+        function approveOverride() {
+            addSystemLog(`[ผู้จัดการ] อนุมัติกรณีพิเศษ (Override Approved) • บันทึกความคิดเห็นประกอบแล้ว`);
+            showToast("อนุมัติเสร็จสิ้น เอกสารได้รับการรับรองและเปิดใช้งานแล้ว", "success");
+            
+            const subtotal = cart.reduce((acc, curr) => acc + (curr.price * curr.qty), 0);
+            const discountAmount = subtotal * (discountPercent / 100);
+            const amountAfterDiscount = subtotal - discountAmount;
+            const vat = amountAfterDiscount * 0.07;
+            const netAmount = amountAfterDiscount + vat;
+
+            finalizeApprovedQuotation(netAmount);
+        }
+
+        // Manager Rejects quotation back to AE draft
+        function rejectBackToDraft() {
+            const reasonBox = document.getElementById('text-reject-reason');
+            const reason = reasonBox ? reasonBox.value.trim() : "";
+            
+            const displayReason = reason !== "" ? reason : "กรุณาปรับปรุงยอดเงินส่วนลดเพื่อความสมเหตุสมผล";
+            
+            addSystemLog(`[ผู้จัดการ] ปฏิเสธเอกสาร! เหตุผล: "${displayReason}" • ปรับสถานะเป็น Rejected`);
+            showToast("ปฏิเสธคำขอเรียบร้อย เอกสารส่งกลับคืน AE คลีนิคแก้ไข", "error");
+
+            // Custom Toast alert specific
+            setTimeout(() => {
+                showToast(`[ข้อความตอบกลับผู้จัดการ] "${displayReason}"`, "info");
+            }, 1000);
+
+            // Return to step 3 editor for corrections
+            loadView('step3_editor');
+        }
+
+        // Finalize Approved step integration (Mock numbers & Automation triggers)
+        function finalizeApprovedQuotation(amount) {
+            // Generate real official number
+            const randomSuffix = Math.floor(1000 + Math.random() * 9000);
+            quotationNumber = `QT-202607-${randomSuffix}`;
+
+            // Add to database
+            quotationsDb.push({
+                id: quotationNumber,
+                customer: selectedCustomer.name,
+                amount: amount,
+                status: "Approved"
+            });
+
+            // Refresh Pipeline dashboard visualization
+            updatePipelineDashboard();
+            
+            // Go to final view
+            loadView('step5_approved');
+        }
+
+        // Trigger convert to sales order simulation
+        function convertToSalesOrder() {
+            isConvertedToSO = true;
+            addSystemLog(`[AE / การจัดเตรียมสินค้า] แปลงเอกสารใบเสนอราคา ${quotationNumber} ไปเป็นเอกสารสั่งขาย (Sales Order) สำเร็จ`);
+            showToast("เปลี่ยนใบเสนอราคาเป็น Sales Order เรียบร้อย! ดำเนินการขั้นตอนถัดไปใน ERP สำเร็จ", "success");
+            loadView('step5_approved');
+        }
+
+        // --- 5. VISUAL & UI HELPER UTILITIES ---
+
+        // Update pipeline data dynamically
+        function updatePipelineDashboard() {
+            // Count from currently simulated DB
+            let draftCount = 0;
+            let draftVal = 0;
+            let pendingCount = 0;
+            let pendingVal = 0;
+            let approvedCount = 0;
+            let approvedVal = 0;
+
+            // Simple loop over mock db
+            quotationsDb.forEach(item => {
+                if (item.status === 'Approved') {
+                    approvedCount++;
+                    approvedVal += item.amount;
+                } else if (item.status === 'Pending') {
+                    pendingCount++;
+                    pendingVal += item.amount;
+                } else if (item.status === 'Draft') {
+                    draftCount++;
+                    draftVal += item.amount;
+                }
+            });
+
+            // Include current working item in dashboard mock for visuals
+            if (cart.length > 0) {
+                const subtotal = cart.reduce((acc, curr) => acc + (curr.price * curr.qty), 0);
+                const discountAmount = subtotal * (discountPercent / 100);
+                const amountAfterDiscount = subtotal - discountAmount;
+                const vat = amountAfterDiscount * 0.07;
+                const netAmount = amountAfterDiscount + vat;
+
+                const overCredit = netAmount > selectedCustomer.creditLimit;
+                const overDiscount = discountPercent > 10;
+
+                if (currentStep === 3) {
+                    draftCount++;
+                    draftVal += netAmount;
+                } else if (currentStep === 4) {
+                    pendingCount++;
+                    pendingVal += netAmount;
+                }
+            }
+
+            const totalPipelineVal = approvedVal;
+
+            // Update UI elements
+            document.getElementById('total-pipeline-display').innerText = `฿${totalPipelineVal.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+            
+            document.getElementById('pipeline-draft-count').innerText = `${draftCount} ใบ`;
+            document.getElementById('pipeline-draft-value').innerText = `฿${draftVal.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+            
+            document.getElementById('pipeline-pending-count').innerText = `${pendingCount} ใบ`;
+            document.getElementById('pipeline-pending-value').innerText = `฿${pendingVal.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+            
+            document.getElementById('pipeline-approved-count').innerText = `${approvedCount} ใบ`;
+            document.getElementById('pipeline-approved-value').innerText = `฿${approvedVal.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+
+            // Adjust Bar Widths (normalize up to high total scale, safe baseline width)
+            const maxVal = Math.max(draftVal, pendingVal, approvedVal, 100000);
+            document.getElementById('bar-draft').style.width = `${(draftVal / maxVal) * 100}%`;
+            document.getElementById('bar-pending').style.width = `${(pendingVal / maxVal) * 100}%`;
+            document.getElementById('bar-approved').style.width = `${(approvedVal / maxVal) * 100}%`;
+        }
+
+        // Active State indicator update for Diagram
+        function updateWorkflowTracker(step) {
+            currentStep = step;
+            
+            // Remove active classes
+            for (let i = 1; i <= 5; i++) {
+                const element = document.getElementById(`flow-step-${i}`);
+                const icon = element.querySelector('.step-icon');
+                
+                element.className = "relative z-10 flex items-start space-x-4 p-3 rounded-lg transition-all duration-300 bg-slate-800/20 border border-transparent";
+                icon.className = "step-icon flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center bg-slate-800 text-slate-400 border border-slate-700 font-bold transition-all duration-300";
+            }
+
+            // Set current active
+            const activeElement = document.getElementById(`flow-step-${step}`);
+            const activeIcon = activeElement.querySelector('.step-icon');
+            
+            // Add highlights matching Mermaid layout theme
+            if (step === 1) {
+                activeElement.classList.add('bg-pink-950/40', 'border-pink-800', 'border');
+                activeIcon.classList.add('bg-pink-600', 'text-white', 'border-pink-400', 'ring-4', 'ring-pink-950');
+            } else if (step === 2) {
+                activeElement.classList.add('bg-rose-950/40', 'border-rose-800', 'border');
+                activeIcon.classList.add('bg-rose-600', 'text-white', 'border-rose-400', 'ring-4', 'ring-rose-950');
+            } else if (step === 3) {
+                activeElement.classList.add('bg-indigo-950/40', 'border-indigo-800', 'border');
+                activeIcon.classList.add('bg-indigo-600', 'text-white', 'border-indigo-400', 'ring-4', 'ring-indigo-950');
+            } else if (step === 4) {
+                activeElement.classList.add('bg-amber-950/40', 'border-amber-800', 'border');
+                activeIcon.classList.add('bg-amber-500', 'text-white', 'border-amber-400', 'ring-4', 'ring-amber-950');
+            } else if (step === 5) {
+                activeElement.classList.add('bg-emerald-950/40', 'border-emerald-800', 'border');
+                activeIcon.classList.add('bg-emerald-500', 'text-white', 'border-emerald-400', 'ring-4', 'ring-emerald-950');
+            }
+
+            // Live updates for lower dashboard values which tracks user current state
+            updatePipelineDashboard();
+        }
+
+        // Reset Simulator
+        function resetSimulator() {
+            currentStep = 1;
+            selectedCustomer = null;
+            cart = [];
+            discountPercent = 0;
+            quotationNumber = "QT-202607-XXXX";
+            isConvertedToSO = false;
+            
+            // Restore default DB statuses
+            customers[1].status = "Suspended";
+            customers[1].creditLimit = 20000;
+
+            addSystemLog(`[ล้างข้อมูล] ระบบทำการรีบูตการรันกระบวนการใหม่ทั้งหมด... เริ่มต้นที่สเตป 1`);
+            showToast("ระบบถูกรีเซ็ตค่าเริ่มต้นทั้งหมดแล้ว", "success");
+            loadView('step1_customer_select');
+        }
+
+        // Add System audit logs dynamically
+        function addSystemLog(msg) {
+            const container = document.getElementById('system-logs');
+            const now = new Date();
+            const timeStr = now.toTimeString().split(' ')[0];
+            const logElement = document.createElement('div');
+            
+            logElement.innerHTML = `<span class="text-slate-500">[${timeStr}]</span> ${msg}`;
+            container.appendChild(logElement);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function clearLogs() {
+            document.getElementById('system-logs').innerHTML = `<div class="text-slate-500">[01:52:00] ล้างบันทึกเรียบร้อย...</div>`;
+        }
+
+        // High fidelity non-blocking Toast feedback
+        function showToast(message, type = "info") {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let bgClass = "bg-slate-900 border-slate-700 text-slate-100";
+            let iconName = "info";
+
+            if (type === "success") {
+                bgClass = "bg-emerald-900 border-emerald-700 text-emerald-200";
+                iconName = "check-circle";
+            } else if (type === "warning") {
+                bgClass = "bg-amber-900 border-amber-700 text-amber-200";
+                iconName = "alert-triangle";
+            } else if (type === "error") {
+                bgClass = "bg-rose-950 border-rose-800 text-rose-200";
+                iconName = "shield-alert";
+            }
+
+            toast.className = `flex items-center space-x-2.5 px-4 py-3 rounded-xl border shadow-lg text-xs font-semibold ${bgClass} transition-all duration-300 transform translate-y-5 opacity-0 pointer-events-auto`;
+            toast.innerHTML = `
+                <i data-lucide="${iconName}" class="w-4.5 h-4.5 flex-shrink-0"></i>
+                <span>${message}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            // Trigger animation frame
+            setTimeout(() => {
+                toast.classList.remove('translate-y-5', 'opacity-0');
+            }, 10);
+
+            // Auto dismiss
+            setTimeout(() => {
+                toast.classList.add('translate-y-5', 'opacity-0');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
